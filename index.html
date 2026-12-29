@@ -352,3 +352,267 @@
     </div>
 
     <div class="admin-panel hidden" id="adminPanel">
+        <h2>Ajouter une personne</h2>
+        <div>
+            <label for="personName">Prénom :</label>
+            <input type="text" id="personName" placeholder="Ex: Julie">
+        </div>
+        <div>
+            <label for="personRole">Rôle / Lien :</label>
+            <input type="text" id="personRole" placeholder="Ex: Amie d'enfance">
+        </div>
+        <div>
+            <label for="personPhoto">Photo :</label>
+            <input type="file" id="personPhoto" accept="image/*">
+        </div>
+        <div>
+            <label for="personCategory">Étage / Branche :</label>
+            <select id="personCategory"></select>
+        </div>
+        <button type="button" onclick="addPerson()">Ajouter à l'arbre</button>
+
+        <hr style="margin: 20px 0; border:0; border-top: 1px solid var(--sage-light);">
+
+        <h2>Gérer les étages</h2>
+        <div>
+            <label for="newCategoryName">Nom du nouvel étage :</label>
+            <input type="text" id="newCategoryName" placeholder="Ex: Les Collègues">
+        </div>
+        <button type="button" onclick="addCategory()" style="background-color: var(--sage-main);">Créer l'étage</button>
+
+        <div style="margin-top: 15px;">
+            <label for="deleteCategorySelect">Supprimer un étage :</label>
+            <select id="deleteCategorySelect"></select>
+        </div>
+        <button type="button" onclick="deleteCategory()" style="background-color: #c0392b;">Supprimer cet étage</button>
+
+        <hr style="margin: 20px 0; border:0; border-top: 1px solid var(--sage-light);">
+        <button type="button" onclick="resetData()" style="background-color: #a93226; width: 100%;">Tout réinitialiser</button>
+    </div>
+
+    <div id="tree-container"></div>
+
+    <div class="photo-modal" id="photoModal" onclick="closePhotoModal(event)">
+        <div class="photo-modal-card" onclick="event.stopPropagation()">
+            <button class="photo-modal-close" type="button" onclick="closePhotoModal()" aria-label="Fermer">&times;</button>
+            <img id="modalPhotoImg" src="" alt="">
+            <div class="photo-modal-name" id="modalPhotoName"></div>
+            <div class="photo-modal-role" id="modalPhotoRole"></div>
+            <div class="photo-modal-cat" id="modalPhotoCat"></div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'weddingTreePermanentData';
+
+        let appData = {
+            categories: ["Les Mariés (Le Tronc)", "La Famille", "Les Amis"],
+            people: []
+        };
+
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        }
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('hidden');
+            document.body.classList.toggle('presentation-mode');
+        }
+
+        function generatePDF() {
+            const panel = document.getElementById('adminPanel');
+            const wasOpen = !panel.classList.contains('hidden');
+            if (wasOpen) panel.classList.add('hidden');
+            document.body.classList.add('presentation-mode');
+            window.print();
+            if (wasOpen) {
+                panel.classList.remove('hidden');
+                document.body.classList.remove('presentation-mode');
+            }
+        }
+
+        function updateCategorySelects() {
+            const selectPerson = document.getElementById('personCategory');
+            const selectDelete = document.getElementById('deleteCategorySelect');
+            selectPerson.innerHTML = '';
+            selectDelete.innerHTML = '';
+
+            appData.categories.forEach(cat => {
+                const o1 = document.createElement('option');
+                o1.value = cat;
+                o1.textContent = cat;
+                selectPerson.appendChild(o1);
+
+                const o2 = document.createElement('option');
+                o2.value = cat;
+                o2.textContent = cat;
+                selectDelete.appendChild(o2);
+            });
+        }
+
+        function openPhotoModal(index) {
+            const person = appData.people[index];
+            if (!person) return;
+            const img = document.getElementById('modalPhotoImg');
+            img.src = person.imgSrc;
+            img.alt = person.name;
+            document.getElementById('modalPhotoName').textContent = person.name;
+            document.getElementById('modalPhotoRole').textContent = person.role || '';
+            document.getElementById('modalPhotoCat').textContent = person.category || '';
+            document.getElementById('photoModal').classList.add('open');
+        }
+
+        function closePhotoModal(event) {
+            if (event && event.target && event.target.id !== 'photoModal') return;
+            document.getElementById('photoModal').classList.remove('open');
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                document.getElementById('photoModal').classList.remove('open');
+            }
+        });
+
+        function renderTree() {
+            const container = document.getElementById('tree-container');
+            container.innerHTML = '';
+
+            appData.categories.forEach(catName => {
+                const section = document.createElement('div');
+                section.className = 'category-section';
+                section.setAttribute('data-cat', catName);
+                section.innerHTML = `
+                    <div class="category-title">${catName}</div>
+                    <div class="branch-grid"></div>
+                `;
+                container.appendChild(section);
+            });
+
+            appData.people.forEach((p, index) => {
+                document.querySelectorAll('.category-section').forEach(sec => {
+                    if (sec.getAttribute('data-cat') === p.category) {
+                        const targetGrid = sec.querySelector('.branch-grid');
+                        const personDiv = document.createElement('div');
+                        personDiv.className = 'person';
+                        personDiv.innerHTML = `
+                            <button class="delete-btn" type="button" onclick="deletePerson(${index})">&times;</button>
+                            <img src="${p.imgSrc}" alt="${p.name}" onclick="openPhotoModal(${index})" title="Cliquer pour agrandir">
+                            <div class="name">${p.name}</div>
+                            <div class="role">${p.role}</div>
+                        `;
+                        targetGrid.appendChild(personDiv);
+                    }
+                });
+            });
+
+            updateCategorySelects();
+        }
+
+        function addCategory() {
+            const input = document.getElementById('newCategoryName');
+            const catName = input.value.trim();
+            if (!catName) return alert("Veuillez entrer un nom d'étage.");
+            if (appData.categories.includes(catName)) return alert("Cet étage existe déjà !");
+            appData.categories.push(catName);
+            saveToStorage();
+            renderTree();
+            input.value = '';
+        }
+
+        function deleteCategory() {
+            const catToDelete = document.getElementById('deleteCategorySelect').value;
+            if (!catToDelete) return alert("Aucun étage à supprimer.");
+            if (appData.categories.length <= 1) return alert("Vous devez garder au moins un étage !");
+            if (confirm(`Supprimer l'étage "${catToDelete}" ?`)) {
+                const fallback = appData.categories.find(c => c !== catToDelete);
+                appData.people.forEach(p => { if (p.category === catToDelete) p.category = fallback; });
+                appData.categories = appData.categories.filter(c => c !== catToDelete);
+                saveToStorage();
+                renderTree();
+            }
+        }
+
+        function compressImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 200;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > height) {
+                        if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+                    } else {
+                        if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL('image/jpeg', 0.8));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addPerson() {
+            const name = document.getElementById('personName').value.trim();
+            const role = document.getElementById('personRole').value.trim();
+            const photoInput = document.getElementById('personPhoto');
+            const category = document.getElementById('personCategory').value;
+            if (!name) return alert("Veuillez entrer un prénom.");
+
+            function finalizeAdd(imgSrc) {
+                appData.people.push({ name, role, imgSrc, category });
+                saveToStorage();
+                renderTree();
+                document.getElementById('personName').value = '';
+                document.getElementById('personRole').value = '';
+                photoInput.value = '';
+            }
+
+            if (photoInput.files && photoInput.files[0]) {
+                compressImage(photoInput.files[0], finalizeAdd);
+            } else {
+                finalizeAdd("https://via.placeholder.com/70?text=Photo");
+            }
+        }
+
+        function deletePerson(index) {
+            appData.people.splice(index, 1);
+            saveToStorage();
+            renderTree();
+        }
+
+        function resetData() {
+            if (confirm("Voulez-vous vraiment tout effacer ?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                appData = { categories: ["Les Mariés (Le Tronc)", "La Famille", "Les Amis"], people: [] };
+                renderTree();
+            }
+        }
+
+        async function initApp() {
+            try {
+                const response = await fetch('./data.json?v=' + Date.now(), { cache: 'no-store' });
+                if (response.ok) {
+                    const publishedData = await response.json();
+                    if (Array.isArray(publishedData.categories) && Array.isArray(publishedData.people)) {
+                        appData = publishedData;
+                        renderTree();
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) appData = JSON.parse(saved);
+            renderTree();
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
