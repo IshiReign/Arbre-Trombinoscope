@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Trombinoscope de Mariage - Arbre Saule Pleureur</title>
+    <!-- Polices Google Fonts (Cursive et Élégante) -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --sage-dark: #2f3e2e;
+            --sage-main: #7a9a78;
+            --sage-light: #d8e2d6;
+            --bg-color: #f4f6f3;
+            --trunk-color: #5c4033;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--sage-dark);
+            margin: 0;
+            padding: 30px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* --- SAULE PLEUREUR EN ARRIÈRE-PLAN (Généré en CSS/SVG) --- */
+        .tree-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.15;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .tree-background svg {
+            height: 100%;
+            max-width: 1000px;
+        }
+
+        /* Titre principal en écriture cursive */
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            text-align: center;
+            color: var(--sage-dark);
+            font-size: 3.5rem;
+            margin-bottom: 5px;
+            font-weight: normal;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--sage-dark);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-style: italic;
+            color: var(--sage-main);
+            margin-bottom: 30px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Boutons d'action globaux (Admin & PDF) */
+        .actions-container {
+            text-align: center;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background-color: var(--sage-main);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--sage-dark);
+        }
+
+        .pdf-btn {
+            background-color: #5c4033;
+        }
+
+        .pdf-btn:hover {
+            background-color: #3e2a21;
+        }
+
+        /* Panneau de configuration (Formulaire) */
+        .admin-panel {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 600px;
+            margin: 0 auto 40px auto;
+            box-shadow: 0 6px 15px rgba(47, 62, 46, 0.08);
+            border: 2px solid var(--sage-light);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .admin-panel.hidden {
+            display: none;
+        }
+
+        .admin-panel div {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-panel label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--sage-dark);
+        }
+
+        .admin-panel input, .admin-panel select {
+            padding: 10px;
+            border: 1px solid var(--sage-light);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background-color: #fafbfc;
+        }
+
+        .admin-panel button {
+            background-color: var(--sage-dark);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .admin-panel button:hover {
+            background-color: var(--sage-main);
+        }
+
+        /* --- STRUCTURE DE L'ARBRE (DU TRONC EN BAS VERS LE HAUT) --- */
+        #tree-container {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            margin-top: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .category-section {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid var(--sage-light);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            position: relative;
+        }
+
+        .category-section:first-child {
+            border: 2px solid var(--sage-main);
+            background: rgba(254, 255, 253, 0.95);
+        }
+
+        .category-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: var(--sage-dark);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .category-title::before {
+            content: "🌿 ";
+            color: var(--sage-main);
+        }
+        .category-title::after {
+            content: " 🌿";
+            color: var(--sage-main);
+        }
+
+        .branch-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .person {
+            background: white;
+            border: 2px solid var(--sage-light);
+            border-radius: 50px 50px 15px 15px;
+            padding: 12px 10px;
+            width: 120px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .person:hover {
+            transform: translateY(-3px);
+            border-color: var(--sage-main);
+        }
+
+        .person img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--sage-main);
+            margin-bottom: 8px;
+        }
+
+        .person .name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--sage-dark);
+            word-break: break-word;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .person .role {
+            font-size: 0.75rem;
+            color: #7f8c8d;
+            font-style: italic;
+            word-break: break-word;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #e74c3c;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        body.presentation-mode .delete-btn {
+            display: none;
+        }
+
+	/* Curseur cliquable sur les photos de l'arbre */
+.person img {
+    cursor: zoom-in;
+}
+
+/* Fenêtre modale (lightbox) */
+.photo-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(47, 62, 46, 0.78);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.photo-modal.open {
+    display: flex;
+}
+
+.photo-modal-card {
+    background: #f4f6f3;
+    border: 2px solid var(--sage-main);
+    border-radius: 20px;
+    padding: 24px 28px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+}
+
+.photo-modal-card img {
+    width: 240px;
+    height: 240px;
+    max-width: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid var(--sage-main);
+    margin-bottom: 14px;
+    background: white;
+}
+
+.photo-modal-name {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.4rem;
+    color: var(--sage-dark);
+    line-height: 1.1;
+}
+
+.photo-modal-role {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #5b6d59;
+    margin-top: 4px;
+}
+
+.photo-modal-cat {
+    font-size: 0.8rem;
+    color: var(--sage-main);
+    margin-top: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.photo-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: none;
+    border: none;
+    font-size: 1.8rem;
+    color: var(--sage-dark);
+    cursor: pointer;
+    line-height: 1;
+}
+
+@media print {
+    .photo-modal {
+        display: none !important;
+    }
+}
+
+        /* --- CONFIGURATION POUR L'IMPRESSION PDF PROPRE --- */
+        @media print {
+            .admin-panel, .actions-container, .delete-btn {
+                display: none !important;
+            }
+            body {
+                background-color: white !important;
+            }
+            .category-section {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+            .tree-background {
+                opacity: 0.05;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ARRIÈRE-PLAN : SAULE PLEUREUR EN VECTORIEL -->
+    <div class="tree-background">
+        <svg viewBox="0 0 500 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M220 800 C220 700, 230 600, 240 500 C250 400, 230 300, 250 200" stroke="#5c4033" stroke-width="25" stroke-linecap="round"/>
+            <path d="M240 350 C200 250, 100 200, 50 150" stroke="#5c4033" stroke-width="12" stroke-linecap="round"/>
+            <path d="M245 320 C280 220, 380 180, 430 130" stroke="#5c4033" stroke-width="12" stroke-linecap="round"/>
+            <path d="M250 250 C230 150, 180 80, 120 50" stroke="#5c4033" stroke-width="8" stroke-linecap="round"/>
+            <path d="M250 250 C270 150, 320 80, 380 50" stroke="#5c4033" stroke-width="8" stroke-linecap="round"/>
+            <path d="M50 150 C30 250, 40 400, 70 550" stroke="#7a9a78" stroke-width="4" stroke-dasharray="6 4"/>
+            <path d="M120 50 C90 150, 100 300, 150 500" stroke="#7a9a78" stroke-width="4" stroke-dasharray="6 4"/>
+            <path d="M430 130 C450 230, 440 380, 410 520" stroke="#7a9a78" stroke-width="4" stroke-dasharray="6 4"/>
+            <path d="M380 50 C400 150, 390 280, 340 480" stroke="#7a9a78" stroke-width="4" stroke-dasharray="6 4"/>
+            <path d="M250 100 C200 180, 210 350, 260 550" stroke="#7a9a78" stroke-width="4" stroke-dasharray="6 4"/>
+        </svg>
+    </div>
+
+    <h1>Notre Arbre de Mariage</h1>
+    <div class="subtitle">Pauline & Théo • Les racines de notre bonheur</div>
+
+    <!-- Boutons d'action -->
+    <div class="actions-container">
+        <button class="action-btn" onclick="toggleAdminPanel()">🌿 Masquer / Afficher le mode édition</button>
+        <button class="action-btn pdf-btn" onclick="generatePDF()">📄 Télécharger / Imprimer en PDF</button>
+    </div>
+
+    <!-- Formulaire d'ajout -->
+    <div class="admin-panel" id="adminPanel">
+        <h2>Ajouter une personne</h2>
+        <div>
+            <label for="personName">Prénom :</label>
+            <input type="text" id="personName" placeholder="Ex: Julie">
+        </div>
+        <div>
+            <label for="personRole">Rôle / Lien (ex: Témoin, Lycée) :</label>
+            <input type="text" id="personRole" placeholder="Ex: Amie d'enfance">
+        </div>
+        <div>
+            <label for="personPhoto">Photo (depuis vos documents) :</label>
+            <input type="file" id="personPhoto" accept="image/*">
+        </div>
+        <div>
+            <label for="personCategory">Étage / Branche :</label>
+            <select id="personCategory"></select>
+        </div>
+        <button onclick="addPerson()">Ajouter à l'arbre</button>
+
+        <hr style="margin: 20px 0; border:0; border-top: 1px solid var(--sage-light);">
+
+        <h2>Gérer les étages (Catégories)</h2>
+        <div>
+            <label for="newCategoryName">Nom du nouvel étage :</label>
+            <input type="text" id="newCategoryName" placeholder="Ex: Les Collègues de bureau">
+        </div>
+        <button onclick="addCategory()" style="background-color: var(--sage-main);">Créer l'étage</button>
+
+        <div style="margin-top: 15px;">
+            <label for="deleteCategorySelect">Supprimer un étage existant :</label>
+            <select id="deleteCategorySelect"></select>
+        </div>
+        <button onclick="deleteCategory()" style="background-color: #c0392b;">Supprimer cet étage</button>
+
+        <hr style="margin: 20px 0; border:0; border-top: 1px solid var(--sage-light);">
+        <button onclick="resetData()" style="background-color: #a93226; width: 100%;">Tout réinitialiser (Effacer tout)</button>
+    </div>
+	
+	<!-- Modale d'agrandissement photo -->
+<div class="photo-modal" id="photoModal" onclick="closePhotoModal(event)">
+    <div class="photo-modal-card" onclick="event.stopPropagation()">
+        <button class="photo-modal-close" type="button" onclick="closePhotoModal()" aria-label="Fermer">&times;</button>
+        <img id="modalPhotoImg" src="" alt="">
+        <div class="photo-modal-name" id="modalPhotoName"></div>
+        <div class="photo-modal-role" id="modalPhotoRole"></div>
+        <div class="photo-modal-cat" id="modalPhotoCat"></div>
+    </div>
+</div>
+
+    <!-- Conteneur dynamique de l'arbre -->
+    <div id="tree-container"></div>
+
+    <script>
+        const STORAGE_KEY = 'weddingTreePermanentData';
+
+        let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+            categories: ["Les Mariés (Le Tronc)", "La Famille", "Les Amis"],
+            people: []
+        };
+
+       sync function initApp() {
+    try {
+        const response = await fetch('./data.json?v=' + Date.now(), { cache: 'no-store' });
+        if (response.ok) {
+            const publishedData = await response.json();
+            if (Array.isArray(publishedData.categories) && Array.isArray(publishedData.people)) {
+                appData = publishedData;
+                renderTree();
+                return;
+            }
+        }
+    } catch (e) {
+        // En local (file://) ou si data.json n'existe pas encore, on garde le secours localStorage
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+        appData = JSON.parse(saved);
+    }
+    renderTree();
+}
+
+initApp();
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            panel.classList.toggle('hidden');
+            document.body.classList.toggle('presentation-mode');
+        }
+
+        function generatePDF() {
+            const panel = document.getElementById('adminPanel');
+            const wasOpen = !panel.classList.contains('hidden');
+            if (wasOpen) panel.classList.add('hidden');
+            document.body.classList.add('presentation-mode');
+
+            window.print();
+
+            if (wasOpen) {
+                panel.classList.remove('hidden');
+                document.body.classList.remove('presentation-mode');
+            }
+        }
+
+        function updateCategorySelects() {
+            const selectPerson = document.getElementById('personCategory');
+            const selectDelete = document.getElementById('deleteCategorySelect');
+            
+            selectPerson.innerHTML = '';
+            selectDelete.innerHTML = '';
+
+            appData.categories.forEach(cat => {
+                const option1 = document.createElement('option');
+                option1.value = cat;
+                option1.textContent = cat;
+                selectPerson.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = cat;
+                option2.textContent = cat;
+                selectDelete.appendChild(option2);
+            });
+        }
+
+        function renderTree() {
+            const container = document.getElementById('tree-container');
+            container.innerHTML = '';
+
+            appData.categories.forEach(catName => {
+                const section = document.createElement('div');
+                section.className = 'category-section';
+                section.setAttribute('data-cat', catName);
+
+                section.innerHTML = `
+                    <div class="category-title">${catName}</div>
+                    <div class="branch-grid"></div>
+                `;
+
+                container.appendChild(section);
+            });
+
+            appData.people.forEach((p, index) => {
+                const sections = document.querySelectorAll('.category-section');
+                sections.forEach(sec => {
+                    if (sec.getAttribute('data-cat') === p.category) {
+                        const targetGrid = sec.querySelector('.branch-grid');
+                        const personDiv = document.createElement('div');
+                        personDiv.className = 'person';
+                        personDiv.innerHTML = `
+                            <button class="delete-btn" onclick="deletePerson(${index})">&times;</button>
+                            <img src="${p.imgSrc}" alt="${p.name}" onclick="openPhotoModal(${index})" title="Cliquer pour agrandir">
+                            <div class="name">${p.name}</div>
+                            <div class="role">${p.role}</div>
+                        `;
+                        targetGrid.appendChild(personDiv);
+                    }
+                });
+            });
+
+            updateCategorySelects();
+        }
+
+        function addCategory() {
+            const catNameInput = document.getElementById('newCategoryName');
+            const catName = catNameInput.value.trim();
+
+            if (!catName) {
+                alert("Veuillez entrer un nom d'étage.");
+                return;
+            }
+
+            if (appData.categories.includes(catName)) {
+                alert("Cet étage existe déjà !");
+                return;
+            }
+
+            appData.categories.push(catName);
+            saveToStorage();
+            renderTree();
+            catNameInput.value = '';
+        }
+
+        function deleteCategory() {
+            const selectDelete = document.getElementById('deleteCategorySelect');
+            const catToDelete = selectDelete.value;
+
+            if (!catToDelete) {
+                alert("Aucun étage à supprimer.");
+                return;
+            }
+
+            if (appData.categories.length <= 1) {
+                alert("Vous devez garder au moins un étage !");
+                return;
+            }
+
+            if (confirm(`Voulez-vous vraiment supprimer l'étage "${catToDelete}" ? Les personnes qu'il contient seront replacées sur le premier étage.`)) {
+                const fallbackCategory = appData.categories.find(cat => cat !== catToDelete);
+
+                appData.people.forEach(p => {
+                    if (p.category === catToDelete) {
+                        p.category = fallbackCategory;
+                    }
+                });
+
+                appData.categories = appData.categories.filter(cat => cat !== catToDelete);
+
+                saveToStorage();
+                renderTree();
+            }
+        }
+
+        // --- FONCTION DE COMPRESSION AUTOMATIQUE DES PHOTOS ---
+        function compressImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 200; // Taille maximale en pixels (largeur ou hauteur)
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > MAX_SIZE) {
+                            height *= MAX_SIZE / width;
+                            width = MAX_SIZE;
+                        }
+                    } else {
+                        if (height > MAX_SIZE) {
+                            width *= MAX_SIZE / height;
+                            height = MAX_SIZE;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Conversion au format JPEG compressé à 80% de qualité (très léger et propre)
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    callback(dataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addPerson() {
+            const name = document.getElementById('personName').value.trim();
+            const role = document.getElementById('personRole').value.trim();
+            const photoInput = document.getElementById('personPhoto');
+            const category = document.getElementById('personCategory').value;
+
+            if (!name) {
+                alert("Veuillez entrer un prénom.");
+                return;
+            }
+
+            function finalizeAdd(imgSrc) {
+                appData.people.push({
+                    name: name,
+                    role: role,
+                    imgSrc: imgSrc,
+                    category: category
+                });
+                saveToStorage();
+                renderTree();
+
+                document.getElementById('personName').value = '';
+                document.getElementById('personRole').value = '';
+                photoInput.value = '';
+            }
+
+            if (photoInput.files && photoInput.files[0]) {
+                // Compression automatique de la photo pour qu'elle pèse quelques ko seulement
+                compressImage(photoInput.files[0], function(compressedDataUrl) {
+                    finalizeAdd(compressedDataUrl);
+                });
+            } else {
+                finalizeAdd("https://via.placeholder.com/70?text=Photo");
+            }
+        }
+
+        function deletePerson(index) {
+            appData.people.splice(index, 1);
+            saveToStorage();
+            renderTree();
+        }
+
+        function resetData() {
+            if (confirm("Voulez-vous vraiment tout effacer ?")) {
+                localStorage.removeItem(STORAGE_KEY);
+                appData = {
+                    categories: ["Les Mariés (Le Tronc)", "La Famille", "Les Amis"],
+                    people: []
+                };
+                renderTree();
+            }
+        }
+
+function openPhotoModal(index) {
+    const person = appData.people[index];
+    if (!person) return;
+
+    const img = document.getElementById('modalPhotoImg');
+    img.src = person.imgSrc;
+    img.alt = person.name;
+
+    document.getElementById('modalPhotoName').textContent = person.name;
+    document.getElementById('modalPhotoRole').textContent = person.role || '';
+    document.getElementById('modalPhotoCat').textContent = person.category || '';
+
+    document.getElementById('photoModal').classList.add('open');
+}
+
+function closePhotoModal(event) {
+    if (event && event.target && event.target.id !== 'photoModal') return;
+    document.getElementById('photoModal').classList.remove('open');
+}
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        document.getElementById('photoModal').classList.remove('open');
+    }
+});
+
+        renderTree();
+
+    </script>
+
+</body>
+</html>
